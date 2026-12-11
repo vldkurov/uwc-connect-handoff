@@ -1,0 +1,23 @@
+{% extends 'base.html' %}{% load wagtailcore_tags %}
+{% block title %}{{ test_labels.title }}{% endblock %}
+{% block content %}
+<section class="container test-donation-page">
+  {% include 'includes/donation_test_notice.html' %}
+  <p class="eyebrow">{{ giving.test_badge }} · {{ ui.organisation }}</p>
+  <h1>{{ test_labels.title }}</h1>
+  <p class="lead">{{ giving.test_review_intro }}</p>
+  <article class="test-donation-summary" aria-labelledby="test-summary-heading">
+    <h2 id="test-summary-heading">{{ giving.test_summary }}</h2>
+    <dl><div><dt>{{ giving.test_amount }}</dt><dd>£{{ test_donation.amount|floatformat:"2u" }} <small>GBP</small></dd></div><div><dt>{{ giving.frequency }}</dt><dd>{{ test_labels.frequency }}</dd></div><div><dt>{{ giving.test_status }}</dt><dd><span class="test-status test-status-{{ test_donation.status|lower }}">{{ test_labels.status }}</span></dd></div>
+    {% if test_donation.next_occurrence %}<div><dt>{{ giving.test_next_date }}</dt><dd>{{ test_donation.next_occurrence|date:'d.m.Y' }}</dd></div>{% endif %}
+    </dl>
+    {% if test_labels.active_recurring %}<p class="test-next-note">{{ giving.test_next_hint }}</p>{% endif %}
+    <p class="test-reference">{{ giving.test_reference }}: {{ test_donation.pk }}</p>
+    <div class="test-donation-actions">
+    {% if test_labels.can_confirm %}<form method="post" action="{% url 'test-donation-confirm' language=language donation_id=test_donation.pk %}">{% csrf_token %}<button class="button" type="submit">{{ test_labels.confirm }} →</button></form>{% endif %}
+    {% if test_labels.can_cancel %}<form method="post" action="{% url 'test-donation-cancel' language=language donation_id=test_donation.pk %}">{% csrf_token %}<button class="test-cancel-button" type="submit">{{ giving.test_cancel }}</button></form>{% endif %}
+    </div>
+  </article>
+  <div class="test-donation-links"><a class="text-link" href="{% pageurl page %}">← {{ giving.test_new }}</a><a class="text-link" href="{% url 'test-donation-history' language=language %}">{{ giving.test_history }} ↗</a></div>
+</section>
+{% endblock %}

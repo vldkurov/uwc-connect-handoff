@@ -1,0 +1,1 @@
+{% extends 'wagtailadmin/login.html' %}{% block branding_login %}UWC Connect{% endblock %}{% block above_login %}{{ block.super }}{% if local_demo %}<div class="demo-login"><strong>Local editorial studio</strong><p>Use your local account. Demo access details are in <code>var/LOCAL_ACCESS.md</code> in this project.</p></div>{% endif %}{% endblock %}

@@ -1,0 +1,11 @@
+{% extends 'base.html' %}{% load wagtailcore_tags %}
+{% block title %}{{ giving.test_history }}{% endblock %}
+{% block content %}
+<section class="container test-donation-page">
+  {% include 'includes/donation_test_notice.html' %}
+  <p class="eyebrow">{{ giving.test_badge }}</p><h1>{{ giving.test_history }}</h1><p class="lead">{{ giving.test_history_intro }}</p>
+  <div class="test-history-list">{% for row in test_rows %}<article><div><h2>£{{ row.donation.amount|floatformat:"2u" }} <small>GBP · {{ row.labels.frequency }}</small></h2><p>{{ row.donation.created_at|date:'d.m.Y H:i' }} · <span class="test-status test-status-{{ row.donation.status|lower }}">{{ row.labels.status }}</span></p></div><a class="text-link" href="{% url 'test-donation-detail' language=language donation_id=row.donation.pk %}">{{ giving.test_view }} →</a></article>{% empty %}<p>{{ giving.test_history_empty }}</p>{% endfor %}</div>
+  {% include 'includes/pagination.html' with paginator_page=history %}
+  {% if destinations.donate %}<p><a class="button" href="{% pageurl destinations.donate %}">{{ giving.test_new }} →</a></p>{% endif %}
+</section>
+{% endblock %}

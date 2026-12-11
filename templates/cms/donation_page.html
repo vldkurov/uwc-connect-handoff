@@ -1,0 +1,33 @@
+{% extends 'base.html' %}{% load wagtailcore_tags wagtailimages_tags %}
+{% block content %}
+<div class="container">{% include 'includes/breadcrumb.html' %}</div>
+<div class="container">{% include "includes/donation_test_notice.html" %}</div>
+<section class="container donation-layout">
+  <header class="donation-intro">
+    <p class="eyebrow">{{ giving.eyebrow }}</p><h1>{{ page.title }}</h1><p class="lead">{{ page.introduction }}</p>
+  </header>
+  <aside class="donation-box" aria-labelledby="donation-heading">
+    <div class="donation-box-icon" aria-hidden="true"><svg><use href="#icon-heart"></use></svg></div>
+    <p class="eyebrow">{% if donation_test_mode %}{{ giving.test_choices }}{% else %}{{ giving.one_off }}{% endif %}</p><h2 id="donation-heading">{{ giving.choose }}</h2><p class="donation-gift-hint">{{ giving.gift_hint }}</p>
+    {% if donation_test_mode or page.paypal_url %}
+    <form method="post" action="{% pageurl page %}" class="donation-form">
+      {% csrf_token %}
+      {% if form.errors %}<div class="donation-errors" role="alert"><p>{{ giving.error }}</p>{{ form.non_field_errors }}{{ form.amount.errors }}{{ form.custom_amount.errors }}{{ form.frequency.errors }}</div>{% endif %}
+      {% if donation_test_mode %}<fieldset class="donation-frequency-field"><legend>{{ giving.frequency }}</legend><div class="donation-frequency">{% for option in form.frequency %}<label for="{{ option.id_for_label }}">{{ option.tag }}<span>{{ option.choice_label }}</span></label>{% endfor %}</div></fieldset>{% endif %}
+      <fieldset><legend class="sr-only">{{ giving.choose }}</legend><div class="donation-amounts">{% for option in form.amount %}<label class="donation-amount" for="{{ option.id_for_label }}">{{ option.tag }}<span>{{ option.choice_label }}</span></label>{% endfor %}</div></fieldset>
+      <label class="custom-amount-label" for="{{ form.custom_amount.id_for_label }}">{{ giving.custom }} (£)</label>{{ form.custom_amount }}<p id="custom-amount-hint" class="form-hint">{{ giving.custom_hint }}</p>
+      <button class="button donation-submit" type="submit">{% if donation_test_mode %}{{ giving.test_continue }}{% else %}{{ giving.continue }}{% endif %} <svg aria-hidden="true"><use href="#icon-arrow"></use></svg></button>
+      <p class="donation-review">{% if donation_test_mode %}{{ giving.test_review_hint }}{% else %}{{ giving.review }}{% endif %}</p>
+    </form>
+    {% if donation_test_mode %}<p class="donation-history-link"><a class="text-link" href="{% url 'test-donation-history' language=language %}">{{ giving.test_history }} ↗</a></p>{% else %}
+    <div class="donation-recipient"><span>{{ giving.recipient }}</span><a href="{{ page.paypal_url }}" rel="noopener noreferrer">{{ page.paypal_url }}</a></div>
+    <p class="donation-secure">{{ giving.secure }}</p>{% endif %}
+    {% else %}<p>{{ giving.unavailable }}</p>{% if destinations.contact %}<a class="button" href="{% pageurl destinations.contact %}">{{ giving.contact }} →</a>{% endif %}{% endif %}
+  </aside>
+  <div class="donation-story">
+    {% if page.hero_image %}<figure class="donation-photo">{% image page.hero_image fill-1000x680 format-webp alt=ui.organisation %}<figcaption>{{ ui.organisation }}</figcaption></figure>{% endif %}
+    {% if page.body %}{% include 'includes/content_body.html' %}{% endif %}
+  </div>
+</section>
+<section class="container donation-other"><div><p class="eyebrow">{{ giving.other_ways }}</p><h2>{{ giving.volunteer }}</h2><p>{{ giving.other_intro }}</p></div>{% if destinations.get_involved %}<a class="text-link" href="{% pageurl destinations.get_involved %}">{{ ui.explore }} ↗</a>{% endif %}</section>
+{% endblock %}

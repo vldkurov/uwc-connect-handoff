@@ -1,0 +1,6 @@
+<form class="search-form" action="{% url 'search' language=language %}" method="get" role="search">
+  <label class="sr-only" for="site-search">{{ ui.search_placeholder }}</label>
+  <svg aria-hidden="true"><use href="#icon-search"></use></svg>
+  <input id="site-search" name="q" type="search" value="{{ search_query }}" placeholder="{{ ui.search_placeholder }}" maxlength="120" required>
+  <button type="submit">{{ ui.search }} <svg aria-hidden="true"><use href="#icon-arrow"></use></svg></button>
+</form>
