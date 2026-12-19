@@ -1,0 +1,9 @@
+[Unit]
+Description=Check for a tested UWC Connect revision
+
+[Timer]
+OnBootSec=2min
+OnUnitInactiveSec=60s
+
+[Install]
+WantedBy=timers.target

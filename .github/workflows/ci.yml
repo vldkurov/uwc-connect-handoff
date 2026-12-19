@@ -70,3 +70,49 @@ jobs:
         run: uv sync --locked
       - name: Test against PostgreSQL
         run: uv run pytest --ds=config.settings.test_postgres
+
+  approve-aws-preview:
+    name: Approve the tested revision for AWS preview
+    needs: [check, postgres]
+    if: >-
+      github.repository == 'vldkurov/uwc-connect-handoff' &&
+      github.ref == 'refs/heads/main' &&
+      github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Mark the tested revision
+        run: |
+          project="repos/$GITHUB_REPOSITORY/git"
+          tag="tags/aws-preview-$GITHUB_SHA"
+          if [[ "$(gh api "$project/ref/$tag" --jq .object.sha 2>/dev/null)" != "$GITHUB_SHA" ]]; then
+            gh api --method POST "$project/refs" -f ref="refs/$tag" -f sha="$GITHUB_SHA" --silent
+          fi
+
+  verify-aws-preview:
+    name: Verify the deployed AWS preview revision
+    needs: approve-aws-preview
+    if: vars.AWS_PREVIEW_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      SITE_URL: ${{ vars.AWS_PREVIEW_URL }}
+    steps:
+      - name: Wait for deployment and verify PostgreSQL and both home pages
+        run: |
+          for attempt in {1..42}; do
+            if [[ "$(curl -fsS --max-time 8 "$SITE_URL/deployment-revision" 2>/dev/null)" == "$GITHUB_SHA" ]]; then
+              curl -fsS --max-time 15 "$SITE_URL/health/" | jq -e '.status == "ok"'
+              for path in /en/ /uk/ /cms/login/; do
+                curl -fsS --max-time 15 "$SITE_URL$path" -o /dev/null
+              done
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "The AWS preview did not report ${GITHUB_SHA}."
+          exit 1

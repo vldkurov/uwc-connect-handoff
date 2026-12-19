@@ -1,0 +1,24 @@
+[Unit]
+Description=UWC Connect Django preview
+After=postgresql.service
+Wants=postgresql.service
+
+[Service]
+User=uwcconnect
+Group=uwcconnect
+WorkingDirectory=/srv/uwc-connect/current
+EnvironmentFile=/etc/uwc-connect/preview.env
+Environment=DJANGO_SETTINGS_MODULE=preview_settings
+Environment=PYTHONPATH=/etc/uwc-connect
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/srv/uwc-connect/current/.venv/bin/gunicorn --bind 127.0.0.1:8000 --workers 2 --timeout 60 config.wsgi:application
+Restart=on-failure
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/uwc-connect/shared/media
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target

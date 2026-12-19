@@ -1,0 +1,12 @@
+[Unit]
+Description=Publish scheduled Wagtail revisions
+After=uwc-connect.service
+Requisite=uwc-connect.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/srv/uwc-connect/current
+EnvironmentFile=/etc/uwc-connect/preview.env
+Environment=DJANGO_SETTINGS_MODULE=preview_settings
+Environment=PYTHONPATH=/etc/uwc-connect
+ExecStart=/usr/bin/flock -s -n -E 0 /srv/uwc-connect/deploy.lock /usr/sbin/runuser -u uwcconnect -- /srv/uwc-connect/current/.venv/bin/python /srv/uwc-connect/current/manage.py publish_scheduled

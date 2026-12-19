@@ -1,0 +1,9 @@
+[Unit]
+Description=Publish scheduled Wagtail revisions every five minutes
+
+[Timer]
+OnBootSec=5min
+OnUnitInactiveSec=5min
+
+[Install]
+WantedBy=timers.target
