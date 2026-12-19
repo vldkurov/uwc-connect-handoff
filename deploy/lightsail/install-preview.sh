@@ -35,11 +35,11 @@ systemctl daemon-reload
 if [[ ! -e "$root/current" && ! -f "$root/shared/legacy-content.json" ]]; then
     staging=$(mktemp -d)
     trap 'rm -rf "$staging"' EXIT
-    install -d -o uwcconnect -g uwcconnect "$staging"
+    install -d -o uwcconnect -g uwcconnect "$staging" "$staging/scripts"
     # The downloader validates the published release asset checksums and the archive paths.
-    install -m 0644 "$ops/../../scripts/prepare_demo_assets.py" "$staging/"
-    runuser -u uwcconnect -- env RENDER=true /usr/bin/python3.12 "$staging/prepare_demo_assets.py"
-    cp -an "$staging/media/." "$root/shared/media/"
+    install -m 0644 "$ops/../../scripts/prepare_demo_assets.py" "$staging/scripts/"
+    runuser -u uwcconnect -- env RENDER=true /usr/bin/python3.12 "$staging/scripts/prepare_demo_assets.py"
+    cp -a --update=none "$staging/media/." "$root/shared/media/"
     chown -R uwcconnect:uwcconnect "$root/shared/media"
     install -m 0644 "$staging/assets/legacy-content.json" "$root/shared/legacy-content.json"
 fi
