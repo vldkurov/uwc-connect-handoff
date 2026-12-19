@@ -1,0 +1,10 @@
+[Unit]
+Description=Deploy a tested UWC Connect revision
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/uwc-connect-update
+TimeoutStartSec=600
+UMask=0022
