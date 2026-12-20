@@ -10,6 +10,10 @@ Use Certbot 5.4 or newer to provision a publicly trusted IP certificate. Use web
 
 From a reviewed checkout, run `sudo bash deploy/lightsail/install-preview.sh <static-ipv4>`. The first deployment uses the previously verified public handover commit. The installer generates a server-only Django secret, imports the checksum-pinned release once and leaves the seeded accounts without usable passwords. Set the `owner` password interactively with Django's `changepassword` command under the preview profile. Use individual Wagtail accounts for the editorial team.
 
+## CMS passwords
+
+Give each editor an individual account and a unique initial password. Editors can change it after signing in under Account → Change password. Existing preview hosts enable this with `WAGTAIL_PASSWORD_MANAGEMENT_ENABLED=true` in `/etc/uwc-connect/preview.env`, which Gunicorn reads when it starts. The installer sets it for fresh hosts. For forgotten passwords, a CMS administrator sets a new initial password.
+
 ## Continuous delivery
 
 Set the GitHub Actions repository variable `AWS_PREVIEW_URL` to the HTTPS base URL without a trailing slash. Keep reviews and all test jobs on changes to `main`. After a successful main run, GitHub Actions creates `aws-preview-<commit>`. The server checks main and the matching tag every minute and prepares the exact tested revision. The final Actions job verifies the reported revision, PostgreSQL health, both language home pages and the CMS login route.
