@@ -24,6 +24,7 @@ if [[ ! -e "$settings/preview.env" ]]; then
         printf 'CSRF_TRUSTED_ORIGINS=https://%s\n' "$public_ip"
         printf 'WAGTAILADMIN_BASE_URL=https://%s\n' "$public_ip"
         printf 'DATABASE_URL=postgresql:///uwcconnect?host=/var/run/postgresql\n'
+        printf 'WAGTAIL_PASSWORD_MANAGEMENT_ENABLED=true\n'
     } > "$settings/preview.env"
 fi
 
