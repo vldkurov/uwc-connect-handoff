@@ -3,6 +3,7 @@ from django.core.paginator import Paginator
 from django.shortcuts import render
 from django.urls import path, reverse
 from django.utils.html import format_html
+from django.utils.http import url_has_allowed_host_and_scheme
 from wagtail import hooks
 from wagtail.admin.menu import MenuItem
 from wagtail.admin.ui.components import Component
@@ -40,6 +41,12 @@ def editorial_workspace(request):
     query = request.GET.get("q", "").strip()[:120]
     language = request.GET.get("language", "")
     state = request.GET.get("state", "review")
+    return_to = request.GET.get("return_to", "")
+    if not (
+        return_to.startswith(("/en/", "/uk/"))
+        and url_has_allowed_host_and_scheme(return_to, allowed_hosts=set())
+    ):
+        return_to = ""
     visible = list(pages)
     if query:
         visible = [page for page in visible if query.casefold() in page.title.casefold()]
@@ -62,6 +69,7 @@ def editorial_workspace(request):
             "editorial_query": query,
             "selected_language": language,
             "selected_state": state,
+            "return_to": return_to,
             "review_pages": review_pages,
             "live_count": sum(page.live for page in pages),
             "draft_count": sum(page.has_unpublished_changes or not page.live for page in pages),
