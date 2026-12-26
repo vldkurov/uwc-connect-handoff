@@ -41,7 +41,10 @@
     <div class="footer-nav"><h3>{{ ui.footer_links }}</h3>{% for link in navigation %}<a href="{% pageurl link.page %}">{{ link.label }}</a>{% endfor %}{% if destinations.donate %}<a class="footer-donate" href="{% pageurl destinations.donate %}">{{ giving.donate }} ↗</a>{% endif %}</div>
     <div class="footer-visit"><h3>{{ ui.contact_eyebrow }}</h3><p>London · United Kingdom</p>{% if destinations.contact %}<a class="text-link" href="{% pageurl destinations.contact %}">{{ ui.contact_details }} <span aria-hidden="true">↗</span></a>{% endif %}</div>
   </div>
-  <div class="container footer-bottom"><span>© {% now "Y" %} {{ ui.organisation }}<br>{{ ui.attribution }}</span><a href="{% url 'wagtailadmin_home' %}">{{ ui.staff }} <span aria-hidden="true">↗</span></a></div>
+  <div class="container footer-bottom">
+    <span>© {% now "Y" %} {{ ui.organisation }}<br>{{ ui.attribution }}</span>
+    <a href="{% url 'editorial-workspace' %}?return_to={{ request.get_full_path|urlencode:'' }}">{{ ui.staff }} <span aria-hidden="true">↗</span></a>
+  </div>
 </footer>
 {% wagtailuserbar %}
 </body>
